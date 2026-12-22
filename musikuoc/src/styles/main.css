@@ -1,0 +1,298 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+
+/* -------------------------------------------------------------------------- */
+/* Tokens                                                                     */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #111111;
+  --text: #3a3a3a;
+  --muted: #8a8a8a;
+  --line: #e8e8e6;
+  --accent: #0f766e;
+  --font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-family);
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base / reset                                                               */
+/* -------------------------------------------------------------------------- */
+
+html {
+  box-sizing: border-box;
+}
+
+*,
+:after,
+:before {
+  box-sizing: inherit;
+}
+
+* {
+  min-width: 0;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ececec;
+  height: 100dvh;
+  margin: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: inherit;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+button {
+  font-family: var(--font-family);
+  background: none;
+  color: inherit;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 0px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* App wrapper                                                                  */
+/* -------------------------------------------------------------------------- */
+
+#app {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg);
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Typography                                                                 */
+/* -------------------------------------------------------------------------- */
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+  line-height: 1.1;
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.title-section {
+  font-size: 1.75rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.has-color-accent {
+  color: var(--accent);
+}
+
+.has-color-text {
+  color: var(--text);
+}
+
+.has-color-muted {
+  color: var(--muted);
+}
+
+.has-text-small {
+  font-size: 0.75rem;
+}
+
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stack-center {
+  margin: 16px auto;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Buttons                                                                    */
+/* -------------------------------------------------------------------------- */
+
+.btn {
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  cursor: pointer;
+  min-width: 100px;
+  background-color: var(--accent);
+  color: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+
+.btn--secondary {
+  background-color: transparent;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.btn--circle {
+  --size: 32px;
+  border-radius: 50%;
+  width: var(--size);
+  max-width: var(--size);
+  min-width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-row > .btn {
+  flex: 1;
+}
+
+.btn.is-loading {
+  pointer-events: none;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn.is-loading::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  vertical-align: middle;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Forms                                                                      */
+/* -------------------------------------------------------------------------- */
+
+.input-group {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+label {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+input,
+select,
+textarea {
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  flex: 1 0;
+  padding: 0 12px;
+  min-height: 2.5rem;
+  font-family: var(--font-family);
+  color: var(--ink);
+  width: 100%;
+}
+
+textarea {
+  padding: 12px;
+  min-height: 80px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  font-family: var(--font-family);
+  color: var(--muted);
+}
+
+.form > .btn,
+form > .btn {
+  width: 100%;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Feedback                                                                   */
+/* -------------------------------------------------------------------------- */
+
+.error {
+  color: #a33;
+  font-size: 0.8rem;
+}
+
+.empty-state {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 2rem 0;
+  text-align: center;
+}

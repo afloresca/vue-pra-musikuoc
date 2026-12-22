@@ -1,6 +1,4 @@
-# MusikuOC
-
-![logo](docs/images/logo.svg)
+# MusikuOC <img align="left" src="docs/images/logo.svg" alt="MusikUOC logo" width="50">
 
 MusikuOC is a Vue 3 web application for a cloud music playback service. Users can browse songs, log in, manage playlists, and share favorite songs through a feed.
 

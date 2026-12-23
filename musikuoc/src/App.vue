@@ -1,4 +1,5 @@
 <script setup>
+  import { RouterView, RouterLink } from 'vue-router'
 </script>
 
 <template>
@@ -6,13 +7,13 @@
     <h1 class="site-header__title">MUSIKUOC</h1>
   </header>
   <main class="app-main">
-    <!-- The view goes here -->
+    <RouterView /> 
   </main>
   <nav class="nav-bar">
-    <a href="#" class="nav-bar__link is-active"><i class="fa-solid fa-house"></i></a>
-    <a href="#" class="nav-bar__link"><i class="fa-solid fa-rss"></i></a>
-    <a href="#" class="nav-bar__link"><i class="fa-solid fa-list"></i></a>
-    <a href="#" class="nav-bar__link"><i class="fa-solid fa-user"></i></a>
+    <RouterLink to="/" class="nav-bar__link is-active"><i class="fa-solid fa-house"></i></RouterLink>
+    <RouterLink to="/feed" class="nav-bar__link"><i class="fa-solid fa-rss"></i></RouterLink>
+    <RouterLink to="/playlist" class="nav-bar__link"><i class="fa-solid fa-list"></i></RouterLink>
+    <RouterLink to="/user" class="nav-bar__link"><i class="fa-solid fa-user"></i></RouterLink>
   </nav>
 </template>
 

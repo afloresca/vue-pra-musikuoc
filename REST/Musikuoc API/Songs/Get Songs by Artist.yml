@@ -1,0 +1,18 @@
+info:
+  name: Get Songs by Artist
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/songs/artist/a001"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get all songs from an artist

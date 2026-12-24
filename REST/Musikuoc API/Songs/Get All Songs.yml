@@ -1,0 +1,42 @@
+info:
+  name: Get All Songs
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/songs?limit=20&offset=0"
+  params:
+    - name: limit
+      value: "20"
+      type: query
+      description: Number of songs to return
+    - name: offset
+      value: "0"
+      type: query
+      description: Offset for pagination
+    - name: genre
+      value: Rock
+      type: query
+      description: "Filter by genre: Rock, Pop, Jazz, Electronic, Hip-Hop"
+      disabled: true
+    - name: artistId
+      value: a001
+      type: query
+      description: Filter by artist ID
+      disabled: true
+    - name: albumId
+      value: al001
+      type: query
+      description: Filter by album ID
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get paginated list of songs with optional filters

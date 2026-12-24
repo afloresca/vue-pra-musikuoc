@@ -1,0 +1,25 @@
+info:
+  name: Get Feed by User
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/feed/user/1?limit=10&offset=0"
+  params:
+    - name: limit
+      value: "10"
+      type: query
+    - name: offset
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get feed posts from johndoe (userId 1). Seed data has 3 posts

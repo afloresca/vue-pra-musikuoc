@@ -1,0 +1,18 @@
+info:
+  name: Play Song
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/play/s001"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Play a song by ID. Validates the song exists and returns the shared placeholder MP3 (same file for every song)

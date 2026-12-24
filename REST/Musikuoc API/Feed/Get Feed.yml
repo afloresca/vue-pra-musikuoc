@@ -1,0 +1,27 @@
+info:
+  name: Get Feed
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/feed?limit=20&offset=0"
+  params:
+    - name: limit
+      value: "20"
+      type: query
+      description: Number of posts to return
+    - name: offset
+      value: "0"
+      type: query
+      description: Offset for pagination
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Get feed posts ordered by createdAt DESC (public)

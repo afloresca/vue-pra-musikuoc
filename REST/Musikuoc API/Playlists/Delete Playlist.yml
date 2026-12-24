@@ -1,0 +1,22 @@
+info:
+  name: Delete Playlist
+  type: http
+  seq: 6
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/playlists/{{playlistId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+      description: Token obtained from login
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Delete a playlist. Requires auth and ownership

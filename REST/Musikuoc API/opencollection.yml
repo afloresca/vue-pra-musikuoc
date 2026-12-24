@@ -1,0 +1,34 @@
+opencollection: 1.0.0
+
+info:
+  name: Musikuoc API
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: baseUrl
+      value: http://localhost:3000
+    - name: authToken
+      value: 13945cbe-4fe3-4903-ab66-3d2102854391
+    - name: playlistId
+      value: pl001
+
+docs:
+  content: "REST API for music app: songs, artists, playlists, feed, play and authentication"
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

@@ -6,7 +6,7 @@
     <form class="login__form">
       <input type="text" placeholder="Username" />
       <input type="password" placeholder="Password" />
-      <button type="submit">Logging in</button>
+      <button class="btn" type="submit">Logging in</button>
     </form>
   </div>
 </template>

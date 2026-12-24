@@ -1,0 +1,22 @@
+info:
+  name: Remove Song from Playlist
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/playlists/{{playlistId}}/songs/s001"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+      description: Token obtained from login
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: Remove a song from a playlist

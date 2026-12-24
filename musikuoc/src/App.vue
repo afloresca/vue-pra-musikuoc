@@ -12,8 +12,8 @@
   <nav class="nav-bar">
     <RouterLink to="/" class="nav-bar__link is-active"><i class="fa-solid fa-house"></i></RouterLink>
     <RouterLink to="/feed" class="nav-bar__link"><i class="fa-solid fa-rss"></i></RouterLink>
-    <RouterLink to="/playlist" class="nav-bar__link"><i class="fa-solid fa-list"></i></RouterLink>
-    <RouterLink to="/user" class="nav-bar__link"><i class="fa-solid fa-user"></i></RouterLink>
+    <RouterLink to="/playlists" class="nav-bar__link"><i class="fa-solid fa-list"></i></RouterLink>
+    <RouterLink to="/profile" class="nav-bar__link"><i class="fa-solid fa-user"></i></RouterLink>
   </nav>
 </template>
 

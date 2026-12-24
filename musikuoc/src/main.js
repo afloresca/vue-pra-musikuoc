@@ -15,7 +15,10 @@ router.beforeEach((to) => {
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.token) {
-    return { name: 'login' }
+    return { 
+      name: 'login',
+      query: { redirect: to.fullPath } //we need to know where to redirect after login
+     }
   }
 })
 

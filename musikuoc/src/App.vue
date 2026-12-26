@@ -1,5 +1,6 @@
 <script setup>
   import { RouterView, RouterLink } from 'vue-router'
+  import MusicPlayer from './views/musicPlayer.vue'
 </script>
 
 <template>
@@ -9,6 +10,9 @@
   <main class="app-main">
     <RouterView /> 
   </main>
+  
+  <MusicPlayer :song="{ id: 's001', title: 'Test song' }" />
+
   <nav class="nav-bar">
     <!-- exact-active-class will activate when the route matches exactly -->
     <RouterLink to="/" class="nav-bar__link" exact-active-class="is-active"><i class="fa-solid fa-house"></i></RouterLink>
@@ -82,94 +86,6 @@
   color: var(--accent);
 }
 
-.player-bar {
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  z-index: 2;
-  min-height: 0;
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.2s ease;
-}
-
-.player-bar.is-visible {
-  max-height: 90px;
-}
-
-.player-bar__progress {
-  padding: 0 12px;
-  cursor: pointer;
-}
-
-.player-bar__progress-track {
-  height: 2px;
-  background: var(--line);
-  position: relative;
-}
-
-.player-bar__progress-fill {
-  height: 100%;
-  background: var(--accent);
-  position: absolute;
-  left: 0;
-  top: 0;
-}
-
-.player-bar__content {
-  display: grid;
-  grid-template-columns: 40px 1fr auto auto;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 12px 10px;
-}
-
-.player-bar__content--with-share {
-  grid-template-columns: 40px 1fr auto auto auto;
-}
-
-.player-bar__cover {
-  width: 40px;
-  height: 40px;
-  object-fit: cover;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.player-bar__info {
-  min-width: 0;
-}
-
-.player-bar__title {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--ink);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.player-bar__title:hover {
-  color: var(--accent);
-}
-
-.player-bar__artist {
-  display: block;
-  text-decoration: none;
-}
-
-.player-bar__artist:hover {
-  color: var(--accent);
-}
-
-.player-bar__controls {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.player-bar .btn--circle-play {
-  color: var(--accent);
-  font-size: 1rem;
-}
 
 .btn--circle.is-disabled {
   opacity: 0.35;

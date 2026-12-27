@@ -11,7 +11,10 @@
     <RouterView /> 
   </main>
   
-  <MusicPlayer :song="{}" />
+
+  <MusicPlayer />
+
+
 
   <nav class="nav-bar">
     <!-- exact-active-class will activate when the route matches exactly -->

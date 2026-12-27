@@ -1,32 +1,69 @@
 <script setup>
-    import { ref } from 'vue'
-    import config from '../config.json'
 
-    defineProps({
-    song: Object
-    })
+import { ref, computed, watch } from 'vue'
+import { songQueueStore } from '../stores/songQueue'
+import config from '../config.js'
 
-    //we have to customize the audio player controls
-    //instead of using the default audio controls.
+//it checks queue and current song index to get the current song
+const queueStore = songQueueStore()
+
+const song = computed(() => queueStore.currentSong)
+
+
+
+//we have to customize the audio player controls
+//instead of using the default audio controls.
 const audio = ref(null)
-const isPlaying = ref(false)
 const currentTime = ref(0)
 const duration = ref(0)
 const error = ref('')
 
 // play/pause the audio player
-async function togglePlayback() {
-  if (!audio.value) return
+function togglePlayback() {
+  queueStore.playbackRequested = !queueStore.playbackRequested
+}
 
-  if (audio.value.paused) {
-    try {
-      await audio.value.play()
-    } catch {
-      error.value = 'Unable to play this song.'
+/* a watcher to handle playback changes and song changes
+ it watches for changes in the song ID, playback request, and audio element
+ if there is no song or audio player, it returns without doing anything
+ if playback is not requested, it pauses the player and returns
+ otherwise, it tries to play the song and handles any errors that occur
+*/
+watch(
+  [() => song.value?.id, () => queueStore.playbackRequested, audio],
+  async ([songId, playbackRequested, player], _previous, onCleanup) => {
+    if (!player || !songId) return
+
+    if (!playbackRequested) {
+      player.pause()
+      return
     }
-  } else {
-    audio.value.pause()
+
+    error.value = ''
+    let cancelled = false
+    onCleanup(() => { cancelled = true })
+    try {
+      await player.play()
+    } catch {
+      if (!cancelled && audio.value === player && queueStore.playbackRequested && song.value?.id === songId) {
+        error.value = 'Unable to play this song.'
+        queueStore.playbackRequested = false
+        queueStore.isPlaying = false
+      }
+    }
+  },
+  { flush: 'post', immediate: true }
+)
+
+function syncPlayback(event) {
+  if (event.currentTarget === audio.value) {
+    queueStore.isPlaying = !event.currentTarget.paused
   }
+}
+
+function stopPlayback() {
+  queueStore.isPlaying = false
+  queueStore.playbackRequested = false
 }
 
 // update the current time of the audio player
@@ -47,28 +84,21 @@ function seek(event) {
   audio.value.currentTime = Number(event.target.value)
 }
 
-
-// format the time in minutes and seconds
-function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60)
-  const remainingSeconds = Math.floor(seconds % 60)
-  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`
-}
 </script>
 
 <template>
-    <section v-if="song.id" class="player-bar is-visible" aria-label="Music player">
+    <section v-if="song" class="player-bar is-visible" aria-label="Music player">
         <audio
             :key="song.id"
             :src="`${config.apiUrl}/play/${encodeURIComponent(song.id)}`"
             ref="audio"
-            @loadstart="error = ''; currentTime = 0; duration = 0"
+            @loadstart="currentTime = 0; duration = 0"
             @loadedmetadata="updateDuration"
             @timeupdate="updateTime"
-            @play="isPlaying = true"
-            @pause="isPlaying = false"
-            @ended="isPlaying = false"
-            @error="error = 'Unable to load this song.'"
+            @play="syncPlayback"
+            @pause="syncPlayback"
+            @ended="stopPlayback"
+            @error="stopPlayback(); error = 'Unable to load this song.'"
         >
             Your browser does not support audio playback.
         </audio>
@@ -88,16 +118,16 @@ function formatTime(seconds) {
         <div class="player-bar__content">
 
             <img
-                v-if="song.cover"
+                v-if="song.albumCover"
                 class="player-bar__cover"
-                :src="song.cover"
+                :src="song.albumCover"
                 alt=""
             >
             <div v-else class="player-bar__cover" aria-hidden="true" />
 
             <div class="player-bar__info">
                 <strong class="player-bar__title">{{ song.title }}</strong>
-                <span class="player-bar__artist">{{ song.artist || 'Unknown artist' }}</span>
+                <span class="player-bar__artist">{{ song.artistName || 'Unknown artist' }}</span>
             </div>
 
             <button type="button" aria-label="Previous song" disabled>
@@ -107,17 +137,17 @@ function formatTime(seconds) {
             <button
                 type="button"
                 class="player-bar__play"
-                :aria-label="isPlaying ? 'Pause' : 'Play'"
+                :aria-label="queueStore.isPlaying ? 'Pause' : 'Play'"
                 @click="togglePlayback"
             >
-                <i :class="isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
+                <i :class="queueStore.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
             </button>
 
             <button type="button" aria-label="Next song" disabled>
                 <i class="fa-solid fa-forward-step" aria-hidden="true" />
             </button>
 
-            <span class="player-bar__time">{{ formatTime(currentTime) }}</span>
+            <span class="player-bar__time">{{ config.formatTime(currentTime) }}</span>
         </div>
 
         <p v-if="error" role="alert">{{ error }}</p>

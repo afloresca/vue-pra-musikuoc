@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { RouterView, RouterLink } from 'vue-router'
-import config from '../config.json'
+import { ref, onMounted, computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import config from '../config.js'
+import { songQueueStore } from '../stores/songQueue'
 
 const genres = ref(['All', 'Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'])
 const activeGenre = ref('All')
@@ -12,6 +13,12 @@ const paginator = ref([])
 const isLoading = ref(false)
 const error = ref(null)
 
+const queueStore = songQueueStore()
+
+const loadedCount = computed(() => songs.value.length)
+/**
+ * song fetching function
+ */
 async function fetchSongs() {
   let url = `${config.apiUrl}/songs?limit=${limit.value}&offset=${offset.value}`;
   if (activeGenre.value !== 'All') {
@@ -65,9 +72,17 @@ onMounted(() => {
     <div v-if="isLoading">Loading...</div>
     <div v-if="error">{{ error }}</div>
     <div v-if="!isLoading && !error">
-      <!-- Render songs here -->
+      <!-- songs begin here -->
       <div class="song-list">
         <div v-for="song in songs" :key="song.id" class="song-card">
+          <button
+            type="button"
+            class="player-bar__play"
+            :aria-label="queueStore.isPlaying && queueStore.currentSong?.id === song.id ? 'Pause' : 'Play'"
+            @click="queueStore.toggleSong(song)"
+          >
+            <i :class="queueStore.isPlaying && queueStore.currentSong?.id === song.id ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
+          </button>
           <div class="song-card__main">
             <RouterLink :to="`/song/${song.id}`" class="song-card__cover-link">
               <img :src="song.albumCover" alt="" class="song-card__cover" />
@@ -78,17 +93,15 @@ onMounted(() => {
             </div>
           </div>
           <div class="song-card__trailing">
-            <div class="song-card__duration">{{ song.duration }}</div>
+            <div class="song-card__duration">{{ config.formatTime(song.duration) }}</div>
           </div>
         </div>
       </div>
-      <button
-        v-for="page in paginator.totalPages" 
-        :key="page" 
-        :class="{ 'is-active': paginator.currentPage === page }"
-        @click="offset = (page - 1) * limit; fetchSongs()"
-      >
-        {{ page }}
+      <!-- The Load more button hides when all songs are loaded -->
+      <button 
+        v-if="offset + loadedCount < paginator.total"
+        class="btn stack-center"
+        @click="offset = (offset + limit); fetchSongs()">Load More
       </button>
     </div>
   </div>

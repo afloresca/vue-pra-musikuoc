@@ -38,8 +38,8 @@ const routes = [
   {
     path: '/song/:id',
     name: 'song',
-    component: () => import('./views/song.vue'),
-    meta: { requiresAuth: true }
+    component: () => import('./views/songDetails.vue'),
+    props: true
   },
 
 ]

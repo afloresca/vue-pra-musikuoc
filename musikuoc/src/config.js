@@ -11,7 +11,12 @@ function formatTime(seconds) {
   return useDateFormat(minutes * 60 * 1000 + remainingSeconds * 1000, formatter.value)
 }
 
+function formatDate(date) {
+  return useDateFormat(new Date(date), config.dateFormat)
+}
+
 export default {
   ...config,
-  formatTime
+  formatTime,
+  formatDate
 }

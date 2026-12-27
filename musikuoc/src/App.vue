@@ -1,6 +1,9 @@
 <script setup>
   import { RouterView, RouterLink } from 'vue-router'
   import MusicPlayer from './views/musicPlayer.vue'
+  import { useAuthStore } from './stores/auth'
+
+  const authStore = useAuthStore()
 </script>
 
 <template>
@@ -21,7 +24,10 @@
     <RouterLink to="/" class="nav-bar__link" exact-active-class="is-active"><i class="fa-solid fa-house"></i></RouterLink>
     <RouterLink to="/feed" class="nav-bar__link" exact-active-class="is-active"><i class="fa-solid fa-rss"></i></RouterLink>
     <RouterLink to="/playlists" class="nav-bar__link" exact-active-class="is-active"><i class="fa-solid fa-list"></i></RouterLink>
-    <RouterLink to="/profile" class="nav-bar__link" exact-active-class="is-active"><i class="fa-solid fa-user"></i></RouterLink>
+    <RouterLink to="/profile" class="nav-bar__link" exact-active-class="is-active">
+      <img v-if="authStore.user.profileImg" :src="authStore.user.profileImg" alt="Profile" class="nav-bar__avatar" />
+      <i v-else class="fa-solid fa-user-plus"></i>
+    </RouterLink>
   </nav>
 </template>
 

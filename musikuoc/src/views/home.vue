@@ -1,10 +1,96 @@
 <script setup>
+import { ref, onMounted } from 'vue'
+import { RouterView, RouterLink } from 'vue-router'
+import config from '../config.json'
+
+const genres = ref(['All', 'Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'])
+const activeGenre = ref('All')
+const offset = ref(0)
+const limit = ref(10)
+const songs = ref([])
+const paginator = ref([])
+const isLoading = ref(false)
+const error = ref(null)
+
+async function fetchSongs() {
+  let url = `${config.apiUrl}/songs?limit=${limit.value}&offset=${offset.value}`;
+  if (activeGenre.value !== 'All') {
+    url += `&genre=${activeGenre.value}`;
+  }
+  isLoading.value = true
+  try{
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    songs.value = data.items;
+    paginator.value = data.paginator;
+    console.log(data.items);
+    return data;
+  } catch (err) {
+      error.value = err.message;
+      return null;
+  }
+  finally {
+    isLoading.value = false;
+  }
+}
+
+function applyFilter(genre) {
+  activeGenre.value = genre
+  offset.value = 0
+  fetchSongs()
+}
+
+onMounted(() => {
+  fetchSongs()
+})
 
 </script>
 
 <template>
   <div class="home">
-    <h1>Welcome to the Home Page</h1>
+    <h1>Discover</h1>
+    <div class="genre-filter">
+      <div
+        v-for="genre in genres"
+        :key="genre"
+        :class="['genre-filter__item', { 'is-active': activeGenre === genre }]"
+        @click="applyFilter(genre)"
+      >
+        {{ genre }}
+      </div>
+    </div>
+    <div v-if="isLoading">Loading...</div>
+    <div v-if="error">{{ error }}</div>
+    <div v-if="!isLoading && !error">
+      <!-- Render songs here -->
+      <div class="song-list">
+        <div v-for="song in songs" :key="song.id" class="song-card">
+          <div class="song-card__main">
+            <RouterLink :to="`/song/${song.id}`" class="song-card__cover-link">
+              <img :src="song.albumCover" alt="" class="song-card__cover" />
+            </RouterLink>
+            <div class="song-card__meta">
+              <RouterLink :to="`/song/${song.id}`" class="song-card__title">{{ song.title }}</RouterLink>
+              <RouterLink :to="`/artists/${song.artistId}`" class="song-card__artist">{{ song.artistName}}</RouterLink>
+            </div>
+          </div>
+          <div class="song-card__trailing">
+            <div class="song-card__duration">{{ song.duration }}</div>
+          </div>
+        </div>
+      </div>
+      <button
+        v-for="page in paginator.totalPages" 
+        :key="page" 
+        :class="{ 'is-active': paginator.currentPage === page }"
+        @click="offset = (page - 1) * limit; fetchSongs()"
+      >
+        {{ page }}
+      </button>
+    </div>
   </div>
 </template>
 

@@ -11,7 +11,7 @@
     <RouterView /> 
   </main>
   
-  <MusicPlayer :song="{ id: 's001', title: 'Test song' }" />
+  <MusicPlayer :song="{}" />
 
   <nav class="nav-bar">
     <!-- exact-active-class will activate when the route matches exactly -->
@@ -93,10 +93,6 @@
   pointer-events: none;
 }
 
-.player-bar__time {
-  min-width: 32px;
-  text-align: right;
-}
 
 .create-feed-post {
   display: grid;

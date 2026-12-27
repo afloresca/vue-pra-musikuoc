@@ -57,7 +57,7 @@ function formatTime(seconds) {
 </script>
 
 <template>
-    <section v-if="song" class="player-bar is-visible" aria-label="Music player">
+    <section v-if="song.id" class="player-bar is-visible" aria-label="Music player">
         <audio
             :key="song.id"
             :src="`${config.apiUrl}/play/${encodeURIComponent(song.id)}`"
@@ -74,18 +74,19 @@ function formatTime(seconds) {
         </audio>
 
 <!-- Here we have our brand new player -->
+        <input 
+            class="player-bar__progress"
+            type="range"
+            aria-label="Song position"
+            min="0"
+            :max="duration"
+            step="0.1"
+            :value="currentTime"
+            :disabled="!duration"
+            @input="seek"
+        >
         <div class="player-bar__content">
-            <input
-                class="player-bar__progress"
-                type="range"
-                aria-label="Song position"
-                min="0"
-                :max="duration"
-                step="0.1"
-                :value="currentTime"
-                :disabled="!duration"
-                @input="seek"
-            >
+
             <img
                 v-if="song.cover"
                 class="player-bar__cover"
@@ -125,21 +126,37 @@ function formatTime(seconds) {
 
 <style scoped>
     .player-bar {
+      /* Some original styles have been updated because some parts of the controls were partly hidden
         background: var(--surface);
         border-top: 1px solid var(--line);
         z-index: 2;
         min-height: 0;
         max-height: 0;
         overflow: hidden;
+        transition: max-height 0.2s ease;*/
+        flex: 0 0 auto;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        overflow: hidden;
         transition: max-height 0.2s ease;
     }
 
     .player-bar.is-visible {
-      max-height: 90px;
+     /* some changes here because we cannot rely on max-height
+        max-height: 90px; */
+        flex: 0 0 auto;
+        background: var(--surface);
+        border-top: 1px solid var(--line);
     }
 
     .player-bar__progress {
-        padding: 0 12px;
+/*     we need to adjust the padding and color for the progress bar 
+         padding: 0 12px;
+        cursor: pointer;*/
+        display: block;
+        width: 100%;
+        margin: 0;
+        accent-color: var(--accent);
         cursor: pointer;
     }
 
@@ -159,8 +176,9 @@ function formatTime(seconds) {
 
     .player-bar__content {
         display: grid;
-       /* grid-template-columns: 40px 1fr auto auto; */
-        grid-template-columns: 40px minmax(0, 1fr) repeat(3, 32px) auto 32px;
+      /* grid-template-columns: 40px 1fr auto auto; */
+        grid-template-columns: 40px minmax(0, 1fr) repeat(3, 32px) auto;
+        
         gap: 10px;
         align-items: center;
         padding: 8px 12px 10px;
@@ -212,6 +230,11 @@ function formatTime(seconds) {
     .player-bar .btn--circle-play {
         color: var(--accent);
         font-size: 1rem;
+    }
+
+    .player-bar__time {
+        min-width: 32px;
+        text-align: right;
     }
 
 </style>

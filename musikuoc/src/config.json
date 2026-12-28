@@ -1,5 +1,6 @@
 {
     "apiUrl": "http://localhost:3000",
     "formatTime": "mm:ss",
-    "dateFormat": "YYYY-MM-DD"
+    "dateFormat": "YYYY-MM-DD",
+    "maxArtistSongs": 5
 }

@@ -17,6 +17,8 @@ const audio = ref(null)
 const currentTime = ref(0)
 const duration = ref(0)
 const error = ref('')
+const hasPrevious = computed(() => queueStore.hasPrevious)
+const hasNext = computed(() => queueStore.hasNext)
 
 // play/pause the audio player
 function togglePlayback() {
@@ -116,13 +118,7 @@ function seek(event) {
             @input="seek"
         >
         <div class="player-bar__content">
-
-            <img
-                v-if="song.albumCover"
-                class="player-bar__cover"
-                :src="song.albumCover"
-                alt=""
-            >
+            <img v-if="song.albumCover" class="player-bar__cover" :src="song.albumCover"  alt="Album Cover">
             <div v-else class="player-bar__cover" aria-hidden="true" />
 
             <div class="player-bar__info">
@@ -130,20 +126,15 @@ function seek(event) {
                 <span class="player-bar__artist">{{ song.artistName || 'Unknown artist' }}</span>
             </div>
 
-            <button type="button" aria-label="Previous song" disabled>
+            <button type="button"  aria-label="Previous song" :disabled="!hasPrevious">
                 <i class="fa-solid fa-backward-step" aria-hidden="true" />
             </button>
 
-            <button
-                type="button"
-                class="player-bar__play"
-                :aria-label="queueStore.isPlaying ? 'Pause' : 'Play'"
-                @click="togglePlayback"
-            >
+            <button type="button" class="player-bar__play"  :aria-label="queueStore.isPlaying ? 'Pause' : 'Play'"
+                @click="togglePlayback">
                 <i :class="queueStore.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
             </button>
-
-            <button type="button" aria-label="Next song" disabled>
+            <button type="button" aria-label="Next song" :disabled="!hasNext">
                 <i class="fa-solid fa-forward-step" aria-hidden="true" />
             </button>
 
@@ -265,6 +256,12 @@ function seek(event) {
     .player-bar__time {
         min-width: 32px;
         text-align: right;
+    }
+
+    .player-bar button:disabled {
+        color: var(--muted);
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 
 </style>

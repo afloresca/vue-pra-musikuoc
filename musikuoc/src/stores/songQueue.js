@@ -9,7 +9,9 @@ export const songQueueStore = defineStore('songQueue', {
     isPlaying: false
   }),
   getters: {
-    currentSong: (state) => state.queue[state.currentIndex] ?? null
+    currentSong: (state) => state.queue[state.currentIndex] ?? null,
+    hasNext: (state) => state.currentIndex !== null && state.currentIndex < state.queue.length - 1,
+    hasPrevious: (state) => state.currentIndex !== null && state.currentIndex > 0
   },
   actions: {
     toggleSong(song) {

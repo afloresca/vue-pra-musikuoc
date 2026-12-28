@@ -3,6 +3,8 @@
   import { useAuthStore } from '../stores/auth'
   import { songQueueStore } from '../stores/songQueue'
   import config from '../config.js'
+  import PlayListModal from './playListModal.vue'
+  import SongList from './songList.vue'
 
   const props = defineProps({
     id: {
@@ -11,15 +13,23 @@
     }
   })
 
+  const artistSongs = ref([]);
   const song = ref(null);
   const isLoading = ref(false);
   const error = ref(null);
   const queueStore = songQueueStore()
   const auth = useAuthStore()
+  const showPlaylistModal = ref(false)
+  const playListMessage = ref('')
 
-  function addToPlaylist(song) {
-    console.log(`Adding song ${song.id} to playlist`);
-    queueStore.addSong(song);
+
+  function handleAdded(playlistName) {
+    playListMessage.value = `Added to ${playlistName}.`
+  }
+
+  function addToPlaylist() {
+  playListMessage.value = ''
+  showPlaylistModal.value = true
   }
   
   function playSong(song) {
@@ -40,9 +50,35 @@
     } finally {
       isLoading.value = false;
     }
-
   }
-  onMounted(fetchSong);
+  
+  async function fetchArtistSongs() {
+    let url = `${config.apiUrl}/songs?artistId=${song.value.artistId}`;
+    isLoading.value = true
+    try{
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      // Remove the current song from the related songs list
+      data.items = data.items.filter(item => item.id !== song.value.id);
+      // takes maxArtistSongs config related songs at most
+      artistSongs.value = data.items.slice(0, config.maxArtistSongs);
+      return data;
+    } catch (err) {
+        error.value = err.message;
+        return null;
+    }
+    finally {
+      isLoading.value = false;
+    }
+  }
+
+  onMounted(async () => {
+    await fetchSong();
+    await fetchArtistSongs();
+  });
 </script>
 
 <template>
@@ -67,9 +103,21 @@
         </div>
         <div class="btn-layout">
           <button class="btn add-to-playlist__option" @click="playSong(song)">Play Song</button>
-          <button :disabled="!auth.token" class="btn add-to-playlist__option" @click="addToPlaylist(song)">Add to Playlist</button>
+          <button :disabled="!auth.token" class="btn add-to-playlist__option" @click="addToPlaylist">Add to Playlist</button>
         </div>
-     </section>  
+        <!-- Playlist modal -->
+        <PlayListModal 
+            v-if="showPlaylistModal" 
+            :songId="song.id" 
+            @close="showPlaylistModal = false" 
+            @added="handleAdded" />
+     </section> 
+     <section class="song-detail__related">
+       <h2 class="song-detail__section-title">Related Songs</h2>
+       <SongList 
+          :songs="artistSongs"
+          :canAddToPlayList="auth.token"/>
+     </section>
     </div>
     <div v-else-if="isLoading">
       <p>Loading...</p>

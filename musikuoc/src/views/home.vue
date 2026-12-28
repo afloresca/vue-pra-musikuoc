@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import config from '../config.js'
 import { songQueueStore } from '../stores/songQueue'
+import SongList from './songList.vue'
 
 const genres = ref(['All', 'Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'])
 const activeGenre = ref('All')
@@ -57,6 +58,7 @@ onMounted(() => {
 </script>
 
 <template>
+
   <div class="home">
     <h1>Discover</h1>
     <div class="genre-filter">
@@ -72,31 +74,8 @@ onMounted(() => {
     <div v-if="isLoading">Loading...</div>
     <div v-if="error">{{ error }}</div>
     <div v-if="!isLoading && !error">
-      <!-- songs begin here -->
-      <div class="song-list">
-        <div v-for="song in songs" :key="song.id" class="song-card">
-          <button
-            type="button"
-            class="player-bar__play"
-            :aria-label="queueStore.isPlaying && queueStore.currentSong?.id === song.id ? 'Pause' : 'Play'"
-            @click="queueStore.toggleSong(song)"
-          >
-            <i :class="queueStore.isPlaying && queueStore.currentSong?.id === song.id ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
-          </button>
-          <div class="song-card__main">
-            <RouterLink :to="`/song/${song.id}`" class="song-card__cover-link">
-              <img :src="song.albumCover" alt="" class="song-card__cover" />
-            </RouterLink>
-            <div class="song-card__meta">
-              <RouterLink :to="`/song/${song.id}`" class="song-card__title">{{ song.title }}</RouterLink>
-              <RouterLink :to="`/artists/${song.artistId}`" class="song-card__artist">{{ song.artistName}}</RouterLink>
-            </div>
-          </div>
-          <div class="song-card__trailing">
-            <div class="song-card__duration">{{ config.formatTime(song.duration) }}</div>
-          </div>
-        </div>
-      </div>
+      <!-- Song list component -->
+      <SongList :songs="songs" />
       <!-- The Load more button hides when all songs are loaded -->
       <button 
         v-if="offset + loadedCount < paginator.total"

@@ -27,7 +27,8 @@ const routes = [
     path: '/playlist/:id',
     name: 'playlistDetail',
     component: () => import('./views/playlistDetail.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true },
+    props: true
   },
   {
     path: '/profile',

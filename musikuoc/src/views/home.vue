@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { RouterLink } from 'vue-router'
 import config from '../config.js'
 import { songQueueStore } from '../stores/songQueue'
 import SongList from './songList.vue'

@@ -1,16 +1,55 @@
 <script setup>
-//https://vuejs.org/guide/components/props.html
-    defineProps({
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from '../stores/auth'
+import config from '../config.js'
+
+const auth = useAuthStore()
+const isLoading = ref(false)
+const error = ref(null)
+
+const props = defineProps({
     id: {
         type: String,
         required: true
     }
     })
+
+    const playlist = ref({})
+
+    const fetchPlaylist = async () => {
+        isLoading.value = true
+        error.value = null
+        try {
+            const response = await fetch(`${config.apiUrl}/playlists/${props.id}`, {
+                headers: { Authorization: `Bearer ${auth.token}` }
+            })
+
+            if (!response.ok) {
+                throw new Error(`Could not load playlists (${response.status})`)
+            }
+
+            playlist.value = await response.json()
+        } catch (err) {
+            error.value = err.message
+        } finally {
+            isLoading.value = false
+        }
+    }
+
+    onMounted(fetchPlaylist)
 </script>
 
 <template>
-  <div class="playlist-detail">
-    <h2>Playlist ID: {{ id }}</h2>
+  <p v-if="isLoading">Loading...</p>
+  <p v-else-if="error">{{ error }}</p>
+  <div v-else class="playlist-header">
+    <div v-if="playlist.coverUrl" class="playlist-header__cover">
+      <img :src="playlist.coverUrl" alt="Cover" />
+    </div>
+    <div v-else class="playlist-header__cover--empty">
+      No Cover
+    </div>
+    <h2>Playlist: {{ playlist.name }}</h2>
   </div>
 </template>
 

@@ -84,7 +84,7 @@
 <template>
   <div class="song-detail">
     <div v-if="!isLoading && song">
-      <section class="song-detail__section">
+      <section>
         <div class="song-detail__layout">
           <div class="song-detail__info">
             <p class="song-detail__title">{{ song.title }}</p>

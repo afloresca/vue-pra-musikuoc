@@ -19,7 +19,7 @@ request:
     - name: baseUrl
       value: http://localhost:3000
     - name: authToken
-      value: c1fe7ef5-f3be-4ce4-950e-55d4a2bd931a
+      value: a0943c64-8810-418e-a016-17a14253714a
     - name: playlistId
       value: pl001
 

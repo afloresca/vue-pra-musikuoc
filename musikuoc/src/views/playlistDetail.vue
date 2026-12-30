@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import config from '../config.js'
+import SongList from './songList.vue'
 
 const auth = useAuthStore()
 const isLoading = ref(false)
@@ -40,21 +41,44 @@ const props = defineProps({
 </script>
 
 <template>
-  <p v-if="isLoading">Loading...</p>
-  <p v-else-if="error">{{ error }}</p>
-  <div v-else class="playlist-header">
-    <div v-if="playlist.coverUrl" class="playlist-header__cover">
-      <img :src="playlist.coverUrl" alt="Cover" />
+  <div>
+    <h2 class="playlist-header">Playlist</h2>
+    <p v-if="isLoading">Loading...</p>
+    <p v-else-if="error">{{ error }}</p>
+    <div v-else>
+      <section>
+        <h2 class="playlist-header__name"> {{ playlist.name }}</h2>
+
+        <div v-if="playlist.coverUrl">
+          <img class="playlist-header__cover" :src="playlist.coverUrl" alt="Cover" />
+        </div>
+        <div v-else class="playlist-header__cover--empty">
+          No Cover
+        </div>
+        <div class="playlist-header__actions">
+        </div>
+      </section>
+      <section class="song-list">
+        <h2 class="song-list__header">Playlist Songs</h2>
+        <SongList 
+            :songs="playlist.songs"
+            :canAddToPlayList="auth.token"/>
+     </section>
     </div>
-    <div v-else class="playlist-header__cover--empty">
-      No Cover
-    </div>
-    <h2>Playlist: {{ playlist.name }}</h2>
+
   </div>
+
 </template>
 
 
 <style scoped>
+  .playlist-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 40%);
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 20px;
+  }
   .playlist-header {
     display: flex;
     flex-direction: column;

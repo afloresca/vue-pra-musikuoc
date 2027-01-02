@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import config from '../config.js'
+import { fetchSongs } from '../client/api'
 import SongList from './songList.vue'
 
 const genres = ref(['All', 'Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'])
@@ -18,21 +18,15 @@ const loadedCount = computed(() => songs.value.length)
 /**
  * song fetching function
  */
-async function fetchSongs() {
-  let url = `${config.apiUrl}/songs?limit=${limit.value}&offset=${offset.value}`;
-  if (activeGenre.value !== 'All') {
-    url += `&genre=${activeGenre.value}`;
-  }
+ async function loadSongs() {
   isLoading.value = true
   try{
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    const data = await fetchSongs(activeGenre.value, limit, offset)
+    if (data) {
+      songs.value = data.items;
+      paginator.value = data.paginator;
+      console.log(data.items);
     }
-    const data = await response.json();
-    songs.value = data.items;
-    paginator.value = data.paginator;
-    console.log(data.items);
     return data;
   } catch (err) {
       error.value = err.message;
@@ -46,11 +40,11 @@ async function fetchSongs() {
 function applyFilter(genre) {
   activeGenre.value = genre
   offset.value = 0
-  fetchSongs()
+  loadSongs()
 }
 
 onMounted(() => {
-  fetchSongs()
+  loadSongs()
 })
 
 </script>
@@ -60,14 +54,14 @@ onMounted(() => {
   <div class="home">
     <h1>Discover</h1>
     <div class="genre-filter">
-      <div
+      <button
         v-for="genre in genres"
         :key="genre"
         :class="['genre-filter__item', { 'is-active': activeGenre === genre }]"
         @click="applyFilter(genre)"
       >
         {{ genre }}
-      </div>
+      </button>
     </div>
     <div v-if="isLoading">Loading...</div>
     <div v-if="error">{{ error }}</div>
@@ -82,7 +76,7 @@ onMounted(() => {
       <button 
         v-if="offset + loadedCount < paginator.total"
         class="btn stack-center"
-        @click="offset = (offset + limit); fetchSongs()">Load More
+        @click="offset = (offset + limit); loadSongs()">Load More
       </button>
     </div>
   </div>

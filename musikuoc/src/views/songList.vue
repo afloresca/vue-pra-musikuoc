@@ -64,7 +64,7 @@
         </RouterLink>
         <div class="song-card__meta">
           <RouterLink :to="`/song/${song.id}`" class="song-card__title">{{ song.title }}</RouterLink>
-          <RouterLink :to="`/artists/${song.artistId}`" class="song-card__artist">{{ song.artistName}}</RouterLink>
+          <RouterLink :to="`/song/${song.id}`" class="song-card__artist">{{ song.artistName}}</RouterLink>
         </div>
       </div>
       <div class="song-card__trailing">

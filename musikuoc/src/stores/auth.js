@@ -13,5 +13,10 @@ export const useAuthStore = defineStore('auth', {
       registrationDate: null
     },
     token: null
-  })
+  }),
+  actions: {
+    logout() {
+      this.$reset()
+    }
+  }
 })

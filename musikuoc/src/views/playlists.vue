@@ -2,7 +2,7 @@
     import { onMounted, ref } from 'vue'
     import { RouterLink } from 'vue-router'
     import { useAuthStore } from '../stores/auth'
-    import config from '../config.js'
+    import { fetchUserPlaylists, createUserPlaylist } from '../client/api'
 
     const auth = useAuthStore()
 
@@ -18,22 +18,7 @@
         isSaving.value = true
         error.value = null
         try {
-            const response = await fetch(`${config.apiUrl}/playlists`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${auth.token}`
-                },
-                body: JSON.stringify({
-                    name: playlistName.value,
-                    description: playlistDescription.value
-                })
-            })
-
-            if (!response.ok) {
-                throw new Error(`Could not create playlist (${response.status})`)
-            }
-
+            await createUserPlaylist(playlistName.value, playlistDescription.value)
             playlistName.value = ''
             playlistDescription.value = ''
             playlistDialog.value?.close()
@@ -50,15 +35,7 @@
         isLoading.value = true
         error.value = null
         try {
-            const response = await fetch(`${config.apiUrl}/playlists`, {
-                headers: { Authorization: `Bearer ${auth.token}` }
-            })
-
-            if (!response.ok) {
-                throw new Error(`Could not load playlists (${response.status})`)
-            }
-
-            playlists.value = await response.json()
+            playlists.value = await fetchUserPlaylists()
         } catch (err) {
             error.value = err.message
         } finally {

@@ -1,15 +1,13 @@
 <!-- Modal component for playlist addition -->
 <script setup>
     import { onMounted, ref } from 'vue'
-    import { useAuthStore } from '../stores/auth'
-    import config from '../config.js'
+    import { fetchUserPlaylists, addSongToPlaylist } from '../client/api'
     const props = defineProps({
         songId: {
             type: String,
             required: true
         }
     })
-    const auth = useAuthStore()
     const emit = defineEmits(['close', 'added']) // Define the events that this component can emit
 
     const dialog = ref(null)
@@ -31,19 +29,7 @@
         isSaving.value = true
         error.value = null
         try {
-            const response = await fetch(`${config.apiUrl}/playlists/${playlist.id}/songs`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${auth.token}`
-                },
-                body: JSON.stringify({ songId: props.songId })
-            })
-
-            if (!response.ok) {
-                throw new Error(`Could not add song to playlist (${response.status})`)
-            }
-            console.log(response.status, await response.json())
+            await addSongToPlaylist(playlist.id, props.songId)
             emit('added', playlist.id)
         } catch (err) {
             error.value = err.message
@@ -58,15 +44,7 @@
         isLoading.value = true
         error.value = null
         try {
-            const response = await fetch(`${config.apiUrl}/playlists`, {
-                headers: { Authorization: `Bearer ${auth.token}` }
-            })
-
-            if (!response.ok) {
-                throw new Error(`Could not load playlists (${response.status})`)
-            }
-
-            playlists.value = await response.json()
+            playlists.value = await fetchUserPlaylists()
         } catch (err) {
             error.value = err.message
         } finally {

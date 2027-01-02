@@ -1,8 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { removeSongFromPlaylist, removePlaylist, fetchPlaylist } from '../client/api'
 import { useAuthStore } from '../stores/auth'
 import { songQueueStore } from '../stores/songQueue'
-import config from '../config.js'
 import SongList from './songList.vue'
 import { useRouter } from 'vue-router'
 
@@ -12,6 +12,7 @@ const router = useRouter()
 
 const isLoading = ref(false)
 const error = ref(null)
+const playlist = ref({})
 
 const props = defineProps({
     id: {
@@ -20,66 +21,45 @@ const props = defineProps({
     }
     })
 
-    const deleteSongFromPlaylist = async (songId) => {
-        try {
-            const response = await fetch(`${config.apiUrl}/playlists/${props.id}/songs/${songId}`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${auth.token}` }
-            })
-            if (!response.ok) {
-                throw new Error(`Could not delete song from playlist (${response.status})`)
-            }
-            // Refresh the playlist after deletion
-            await fetchPlaylist()
-        } catch (err) {
-            error.value = err.message
-        }
+const deleteSongFromPlaylist = async (songId) => {
+    try {
+        await removeSongFromPlaylist(props.id, songId)
+        // Refresh the playlist after deletion
+        await loadPlaylist()
+    } catch (err) {
+        error.value = err.message
     }
+}
 
-    const playPlaylist = () => {
-        if (playlist.value.songs && playlist.value.songs.length > 0) {
-            queueStore.setQueue(playlist.value.songs)
-        }
+const playPlaylist = () => {
+    if (playlist.value.songs && playlist.value.songs.length > 0) {
+        queueStore.setQueue(playlist.value.songs)
     }
+}
 
-    const deletePlaylist = async () => {
-        try {
-            const response = await fetch(`${config.apiUrl}/playlists/${props.id}`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${auth.token}` }
-            })
-            if (!response.ok) {
-                throw new Error(`Could not delete playlist (${response.status})`)
-            }
-            //redirection to the previous page 
-            router.back()
-        } catch (err) {
-            error.value = err.message
-        }
+const deletePlaylist = async () => {
+    try {
+        await removePlaylist(props.id)
+        //redirection to the previous page 
+        router.back()
+    } catch (err) {
+        error.value = err.message
     }
-    const playlist = ref({})
+}
 
-    const fetchPlaylist = async () => {
-        isLoading.value = true
-        error.value = null
-        try {
-            const response = await fetch(`${config.apiUrl}/playlists/${props.id}`, {
-                headers: { Authorization: `Bearer ${auth.token}` }
-            })
-
-            if (!response.ok) {
-                throw new Error(`Could not load playlists (${response.status})`)
-            }
-
-            playlist.value = await response.json()
-        } catch (err) {
-            error.value = err.message
-        } finally {
-            isLoading.value = false
-        }
+const loadPlaylist = async () => {
+    isLoading.value = true
+    error.value = null
+    try {
+        playlist.value = await fetchPlaylist(props.id)
+    } catch (err) {
+        error.value = err.message
+    } finally {
+        isLoading.value = false
     }
+}
 
-    onMounted(fetchPlaylist)
+    onMounted(loadPlaylist)
 </script>
 
 <template>

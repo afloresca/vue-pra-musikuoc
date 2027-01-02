@@ -2,11 +2,11 @@
   import { ref } from 'vue'
   import { useRouter } from 'vue-router'
   import { useAuthStore } from '../stores/auth'
-  import config from '../config.json'
+  import { userLogin } from '../client/api'
 
   const authStore = useAuthStore()
   const router = useRouter()
-  // username and password for login are reactive, because I'll use them to disable the buttom if they are empty
+
   let username = ref('')
   let password = ref('')
   let error = ref('')
@@ -16,20 +16,8 @@
     isLoading.value = true
     error.value = ''
     try {
-      const response = await fetch(`${config.apiUrl}/users/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ // send username and password as JSON
-          username : username.value, 
-          password : password.value })
-      })
-      const data = await response.json()
-      // Check if the response is ok and it contains the necessary data
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed')
-      }
+      const data = await userLogin(username.value, password.value)
+      // Check if the response contains the necessary data
       if (!data.user || !data.token) {
         throw new Error('Invalid login response')
       }

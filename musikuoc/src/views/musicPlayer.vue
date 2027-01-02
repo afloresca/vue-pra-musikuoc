@@ -38,7 +38,7 @@ function nextSong() {
 }
 
 /* a watcher to handle playback changes and song changes
- it watches for changes in the song ID, playback request, and audio element
+ it watches for changes in the song ID, playback requests, and audio element
  if there is no song or audio player, it returns without doing anything
  if playback is not requested, it pauses the player and returns
  otherwise, it tries to play the song and handles any errors that occur

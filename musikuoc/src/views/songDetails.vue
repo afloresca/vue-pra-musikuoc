@@ -5,6 +5,7 @@
   import config from '../config.js'
   import PlayListModal from './playListModal.vue'
   import SongList from './songList.vue'
+  import { fetchSong, fetchSongsByArtist } from '../client/api'
 
   const props = defineProps({
     id: {
@@ -37,15 +38,12 @@
     queueStore.toggleSong(song);
   }
 
-  async function fetchSong() {
+  async function fetchSongDetails() {
     try{
       isLoading.value = true;
-      const response = await fetch(`${config.apiUrl}/songs/${props.id}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch song');
-      }
-      song.value = await response.json();
-      error.value = null;    } catch (err) {
+      song.value = await fetchSong(props.id);
+      error.value = null;
+    } catch (err) { 
       error.value = err.message;
     } finally {
       isLoading.value = false;
@@ -53,14 +51,9 @@
   }
   
   async function fetchArtistSongs() {
-    let url = `${config.apiUrl}/songs?artistId=${song.value.artistId}`;
     isLoading.value = true
     try{
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
+      const data = await fetchSongsByArtist(song.value.artistId)
       // Remove the current song from the related songs list
       data.items = data.items.filter(item => item.id !== song.value.id);
       // takes maxArtistSongs config related songs at most
@@ -76,7 +69,7 @@
   }
 
   onMounted(async () => {
-    await fetchSong();
+    await fetchSongDetails();
     await fetchArtistSongs();
   });
 </script>

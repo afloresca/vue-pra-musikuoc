@@ -1,10 +1,69 @@
 <script setup>
+import {ref } from 'vue'
+import { fetchPosts } from '../client/api'
+import { useAuthStore } from '../stores/auth'
+import { useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import config from '../config'
+
+
+const auth = useAuthStore()
+const userProfile = ref({...auth.user})
+const router = useRouter()
+const isLoading = ref(false)
+const posts = ref([])
+const error = ref(null)
+
+const loadPosts = async () => {
+  isLoading.value = true
+  try {
+    const data = await fetchPosts(userProfile.value.id)
+    posts.value = data.items
+  } catch (err) {
+    error.value = err
+  } finally {
+    isLoading.value = false
+  }
+}
+onMounted(() => {
+  if (auth.token){
+    loadPosts()
+  }
+})
+
 </script>
 
-<template>  
-    <div class="profile">
-      <h1>Profile</h1>
-    </div>
+<template>
+    <section class="profile profile__section-title">
+      <div class="profile__header">
+        <div v-if="userProfile?.profileImg">
+          <img class="profile__avatar" :src="userProfile?.profileImg" alt="Profile Avatar" />
+        </div>
+        <div v-else class="profile__avatar--empty">No Image</div>
+        <div class="profile__name">
+          <p>{{ userProfile?.name }} {{ userProfile?.surname }}</p>
+          <p>{{ userProfile?.username }}</p>
+        </div>
+        <div class="profile__bio">{{ userProfile?.bio }}</div>
+        <button class="btn" @click="() => { auth.logout(); router.push('/login') }">Logout</button>
+      </div>
+    </section>
+    <section class="feed-post">
+      <div v-if="isLoading">Loading...</div>
+      <div v-if="error">{{ error.message }}</div>
+      <div v-else>
+        <div v-for="post in posts" :key="post.id" class="feed-post__item">
+          <div class="feed-post__header">
+            <div v-if="post.userProfileImg">
+              <img class="feed-post__avatar" :src="post?.userProfileImg" alt="User Avatar" />
+            </div>
+            <div v-else class="feed-post__avatar--empty">No Image</div>
+            <div class="feed-post__username">{{ post?.username }}</div>
+          </div>
+          <div class="feed-post__message">{{ post?.message }}</div>
+        </div>
+      </div>
+    </section>
 </template>
 
 <style scoped>

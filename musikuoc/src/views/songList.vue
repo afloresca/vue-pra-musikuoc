@@ -16,9 +16,13 @@
     canAddToPlayList: {
       type: Boolean,
       default: false
+    },
+    canRemoveFromPlayList: {
+      type: Boolean,
+      default: false
     }
   })
-  const emit = defineEmits(['addToPlayList']) 
+  const emit = defineEmits(['addToPlayList', 'removeFromPlayList']) 
   const songs = ref(props.songs || [])
   const queueStore = songQueueStore()
   const showPlaylistModal = ref(false)
@@ -28,6 +32,15 @@
     currentSongId.value = songId
     showPlaylistModal.value = true
   }
+
+  function handleAdded() {
+    emit('addToPlayList', currentSongId.value)
+  }
+  
+  function handleRemoved(songId) {
+    currentSongId.value = songId
+    emit('removeFromPlayList', currentSongId.value)
+  }
 </script>
 
 <template>
@@ -36,7 +49,7 @@
      <!-- Depending on whether the user can add to playlist, the song card will have an extra column -->
     <div v-for="song in songs" :key="song.id" 
           class="song-card"  
-          :class="{ 'song-card--with-add': canAddToPlayList }">
+          :class="{ 'song-card--with-add': canAddToPlayList || canRemoveFromPlayList }">
       <button
         type="button"
         class="player-bar__play"
@@ -57,9 +70,11 @@
       <div class="song-card__trailing">
         <div class="song-card__duration">{{ config.formatTime(song.duration) }}</div>
       </div>
-      <div v-if="canAddToPlayList" class="song-card__trailing">
-        <button type="button" class="add-to-playlist" @click="addToPlaylist(song.id)">+</button>
+      <div class="song-card__trailing">
+        <button v-if="canAddToPlayList" type="button" class="add-to-playlist" @click="addToPlaylist(song.id)">+</button>
+        <button v-if="canRemoveFromPlayList" type="button" class="add-to-playlist" @click="handleRemoved(song.id)">X</button>
       </div>
+
     </div>
   </div>
       <!-- Playlist modal -->
@@ -67,7 +82,8 @@
       v-if="showPlaylistModal" 
       :songId="currentSongId" 
       @close="showPlaylistModal = false" 
-      @added="handleAdded" />
+      @added="handleAdded"
+      @removed="handleRemoved" />
 </template>
 
 <style scoped>

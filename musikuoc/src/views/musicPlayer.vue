@@ -25,6 +25,18 @@ function togglePlayback() {
   queueStore.playbackRequested = !queueStore.playbackRequested
 }
 
+function previousSong() {
+  if (hasPrevious.value) {
+    queueStore.prevSong()
+  }
+}
+
+function nextSong() {
+  if (hasNext.value) {
+    queueStore.nextSong()
+  }
+}
+
 /* a watcher to handle playback changes and song changes
  it watches for changes in the song ID, playback request, and audio element
  if there is no song or audio player, it returns without doing anything
@@ -126,7 +138,7 @@ function seek(event) {
                 <span class="player-bar__artist">{{ song.artistName || 'Unknown artist' }}</span>
             </div>
 
-            <button type="button"  aria-label="Previous song" :disabled="!hasPrevious">
+            <button type="button"  aria-label="Previous song" :disabled="!hasPrevious" @click="previousSong">
                 <i class="fa-solid fa-backward-step" aria-hidden="true" />
             </button>
 
@@ -134,7 +146,7 @@ function seek(event) {
                 @click="togglePlayback">
                 <i :class="queueStore.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'" aria-hidden="true" />
             </button>
-            <button type="button" aria-label="Next song" :disabled="!hasNext">
+            <button type="button" aria-label="Next song" :disabled="!hasNext" @click="nextSong">
                 <i class="fa-solid fa-forward-step" aria-hidden="true" />
             </button>
 

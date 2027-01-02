@@ -39,6 +39,13 @@ export const songQueueStore = defineStore('songQueue', {
       if (this.currentIndex !== null && this.currentIndex > 0) {
         this.currentIndex--
       }
+    },
+    
+    setQueue(songs) {
+      this.queue = songs
+      this.currentIndex = 0
+      this.isPlaying = false
+      this.playbackRequested = true
     }
   }
 })

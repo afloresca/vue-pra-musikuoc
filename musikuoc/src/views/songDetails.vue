@@ -116,7 +116,8 @@
        <h2 class="song-detail__section-title">Related Songs</h2>
        <SongList 
           :songs="artistSongs"
-          :canAddToPlayList="auth.token"/>
+          :canAddToPlayList="auth.token"
+          :canRemoveFromPlayList="false"/>
      </section>
     </div>
     <div v-else-if="isLoading">

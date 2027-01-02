@@ -1,7 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
 import config from '../config.js'
-import { songQueueStore } from '../stores/songQueue'
 import SongList from './songList.vue'
 
 const genres = ref(['All', 'Rock', 'Pop', 'Jazz', 'Electronic', 'Hip-Hop'])
@@ -13,7 +12,7 @@ const paginator = ref([])
 const isLoading = ref(false)
 const error = ref(null)
 
-const queueStore = songQueueStore()
+
 
 const loadedCount = computed(() => songs.value.length)
 /**
@@ -74,7 +73,11 @@ onMounted(() => {
     <div v-if="error">{{ error }}</div>
     <div v-if="!isLoading && !error">
       <!-- Song list component -->
-      <SongList :songs="songs" />
+      <SongList 
+      :songs="songs"
+      :canAddToPlayList="false"
+      :canRemoveFromPlayList="false"
+      />
       <!-- The Load more button hides when all songs are loaded -->
       <button 
         v-if="offset + loadedCount < paginator.total"

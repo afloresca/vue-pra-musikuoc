@@ -1,10 +1,15 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import { songQueueStore } from '../stores/songQueue'
 import config from '../config.js'
 import SongList from './songList.vue'
+import { useRouter } from 'vue-router'
 
 const auth = useAuthStore()
+const queueStore = songQueueStore()
+const router = useRouter()
+
 const isLoading = ref(false)
 const error = ref(null)
 
@@ -15,6 +20,43 @@ const props = defineProps({
     }
     })
 
+    const deleteSongFromPlaylist = async (songId) => {
+        try {
+            const response = await fetch(`${config.apiUrl}/playlists/${props.id}/songs/${songId}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${auth.token}` }
+            })
+            if (!response.ok) {
+                throw new Error(`Could not delete song from playlist (${response.status})`)
+            }
+            // Refresh the playlist after deletion
+            await fetchPlaylist()
+        } catch (err) {
+            error.value = err.message
+        }
+    }
+
+    const playPlaylist = () => {
+        if (playlist.value.songs && playlist.value.songs.length > 0) {
+            queueStore.setQueue(playlist.value.songs)
+        }
+    }
+
+    const deletePlaylist = async () => {
+        try {
+            const response = await fetch(`${config.apiUrl}/playlists/${props.id}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${auth.token}` }
+            })
+            if (!response.ok) {
+                throw new Error(`Could not delete playlist (${response.status})`)
+            }
+            //redirection to the previous page 
+            router.back()
+        } catch (err) {
+            error.value = err.message
+        }
+    }
     const playlist = ref({})
 
     const fetchPlaylist = async () => {
@@ -47,22 +89,31 @@ const props = defineProps({
     <p v-else-if="error">{{ error }}</p>
     <div v-else>
       <section>
-        <h2 class="playlist-header__name"> {{ playlist.name }}</h2>
-
-        <div v-if="playlist.coverUrl">
-          <img class="playlist-header__cover" :src="playlist.coverUrl" alt="Cover" />
+        <div class="playlist-detail">
+          <div v-if="playlist.coverUrl">
+            <img class="playlist-header__cover" :src="playlist.coverUrl" alt="Cover" />
+          </div>
+          <div v-else class="playlist-header__cover--empty">
+            No Cover
+          </div>
+          <div>
+            <h2 class="playlist-header__name"> {{ playlist.name }}</h2>
+            <p>{{ playlist.description }}</p>
+          </div>
         </div>
-        <div v-else class="playlist-header__cover--empty">
-          No Cover
-        </div>
-        <div class="playlist-header__actions">
+        <div class="playlist-header__actions playlist-detail" >
+          <button class="btn" @click="playPlaylist">Play</button>
+          <button class="btn" @click="deletePlaylist">Delete</button>
         </div>
       </section>
       <section class="song-list">
         <h2 class="song-list__header">Playlist Songs</h2>
         <SongList 
             :songs="playlist.songs"
-            :canAddToPlayList="auth.token"/>
+            :canAddToPlayList="false"
+            :canRemoveFromPlayList="!!auth.token"
+            @removeFromPlayList="deleteSongFromPlaylist"
+            />
      </section>
     </div>
 
